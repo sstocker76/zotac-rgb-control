@@ -61,7 +61,21 @@ MODES = {
 }
 DIRECTIONS = {"left": 0x00, "right": 0x01}
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+FROZEN = getattr(sys, "frozen", False)   # True when running as a built .exe
+
+
+def _data_dir():
+    # A one-file .exe unpacks into a temp folder that is deleted on exit, so
+    # backups must live somewhere permanent: %LOCALAPPDATA%\zotac-rgb-control.
+    if FROZEN:
+        base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
+        path = os.path.join(base, "zotac-rgb-control")
+        os.makedirs(path, exist_ok=True)
+        return path
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+HERE = _data_dir()
 ORIGINAL_FILE = os.path.join(HERE, "zotac_rgb_original.json")
 LAST_FILE = os.path.join(HERE, "zotac_rgb_last.json")
 
@@ -341,6 +355,17 @@ def main():
     try:
         card = ZotacCard()
     except CardError as e:
+        if args.cmd is None:
+            # GUI launch (e.g. double-clicked .exe with no console): show the error
+            try:
+                import tkinter as tk
+                from tkinter import messagebox
+                root = tk.Tk()
+                root.withdraw()
+                messagebox.showerror("ZOTAC RGB", str(e))
+                root.destroy()
+            except Exception:
+                pass
         sys.exit(str(e))
 
     try:

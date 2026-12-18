@@ -1,0 +1,50 @@
+name: Build Windows executables
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+
+      - name: Build GUI app (no console window)
+        run: pyinstaller --noconfirm --onefile --windowed --name ZotacRGB zotac_rgb.py
+
+      - name: Build command-line app
+        run: pyinstaller --noconfirm --onefile --console --name zotac-rgb-cli zotac_rgb.py
+
+      - name: Build read-only probe
+        run: pyinstaller --noconfirm --onefile --console --name zotac-probe zotac_probe.py
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force release | Out-Null
+          Copy-Item dist\ZotacRGB.exe, dist\zotac-rgb-cli.exe, dist\zotac-probe.exe, README.md, LICENSE release\
+          Compress-Archive -Path release\* -DestinationPath ZotacRGB-windows.zip -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZotacRGB-windows
+          path: ZotacRGB-windows.zip
+
+      - name: Attach to GitHub release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ZotacRGB-windows.zip

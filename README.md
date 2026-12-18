@@ -41,7 +41,27 @@ To check your card: Device Manager → Display adapters → your GPU →
 Properties → Details → *Hardware Ids*. Look for
 `PCI\VEN_10DE&DEV_2C05&SUBSYS_276219DA`.
 
-## Requirements
+## Windows executables (no Python needed)
+
+Each push to `main` builds three standalone executables on a GitHub-hosted
+Windows runner (see `.github/workflows/build-windows.yml`). Download
+`ZotacRGB-windows.zip` from the latest run on the **Actions** tab, or from
+**Releases** for tagged versions (`v*`).
+
+| File | What it is |
+|---|---|
+| `ZotacRGB.exe` | The GUI. Double-click to open. |
+| `zotac-rgb-cli.exe` | Same app for the command line, e.g. `zotac-rgb-cli status`, `zotac-rgb-cli off` |
+| `zotac-probe.exe` | Read-only diagnostic (`zotac-probe --regs`) |
+
+When run as an .exe, the backup files are kept in
+`%LOCALAPPDATA%\zotac-rgb-control\` instead of next to the program.
+
+The executables are not code-signed, so Windows SmartScreen may show
+"Windows protected your PC" the first time; choose **More info → Run anyway**.
+Some antivirus tools also flag PyInstaller one-file apps by mistake.
+
+## Requirements (running from source)
 
 - Windows 10 or 11 (64-bit)
 - 64-bit Python 3.9 or newer (from python.org; includes tkinter)
@@ -106,7 +126,8 @@ python zotac_rgb.py restore         # back to the lighting you had before first 
 | `zotac_rgb_last.json` | Created on every change: the state before that change (used by Undo) |
 
 The two `.json` backup files are machine-specific and are excluded by
-`.gitignore`.
+`.gitignore`. When running the built .exe they live in
+`%LOCALAPPDATA%\zotac-rgb-control\`.
 
 ## Safety and recovery
 

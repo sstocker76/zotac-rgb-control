@@ -27,7 +27,10 @@ deliberately narrow about what it touches.
 | `zotac_rgb_original.json` | Once, before the very first change; never overwritten | `restore` / *Restore original* |
 | `zotac_rgb_last.json` | Before every change | `restore --last` / *Undo* |
 
-Both live next to `zotac_rgb.py` and are ignored by git.
+When running from source, both live next to `zotac_rgb.py` and are ignored by
+git. When running the built `.exe`, they live in
+`%LOCALAPPDATA%\zotac-rgb-control\`, because a one-file executable unpacks into
+a temporary folder that Windows deletes when it exits.
 
 ## Recovery
 
