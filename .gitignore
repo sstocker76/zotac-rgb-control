@@ -1,0 +1,9 @@
+# machine-specific lighting backups
+zotac_rgb_original.json
+zotac_rgb_last.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
